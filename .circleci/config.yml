@@ -28,14 +28,14 @@ jobs:
           name: Install test browser
           command: npx playwright install --with-deps chromium
 
-      # 4. Run the checks. If any check fails, this step fails and the build turns red.
+      # 4. Run the checks through Smarter Testing (settings live in .circleci/test-suites.yml).
+      #    If any check fails, this step fails and the build turns red.
+      #    Test results are uploaded automatically, so no store_test_results step is needed.
       - run:
           name: Run the checks
-          command: npm test
+          command: circleci testsuite run "ci tests"
 
-      # 5. Keep the results so you can read them in CircleCI's web page.
-      - store_test_results:
-          path: reports
+      # 5. Keep the screenshots/traces from failures so you can read them in CircleCI's web page.
       - store_artifacts:
           path: test-results
 

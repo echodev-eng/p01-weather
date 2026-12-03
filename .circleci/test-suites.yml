@@ -1,0 +1,19 @@
+# Smarter Testing: tells CircleCI how to FIND and RUN our checks.
+# Run it with:  circleci testsuite run "ci tests"
+---
+name: ci tests
+# "discover" lists the test files without running them (each file is one "atom").
+discover: find tests -name '*.spec.js'
+# "run" executes the files CircleCI chooses. << test.atoms >> is replaced with that file list,
+# and << outputs.junit >> is where the results file gets written. The small script afterwards
+# adds the file="..." label CircleCI needs on each result. "exit $status" keeps red builds red.
+run: |
+  PLAYWRIGHT_JUNIT_OUTPUT_FILE="<< outputs.junit >>" npx playwright test --reporter=junit << test.atoms >>
+  status=$?
+  node scripts/add-junit-file-attr.js "<< outputs.junit >>"
+  exit $status
+outputs:
+  junit: reports/junit.xml
+options:
+  # CircleCI uploads the results itself, so the store_test_results step is no longer needed.
+  store-test-results: true
