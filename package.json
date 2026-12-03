@@ -1,0 +1,12 @@
+{
+  "name": "p01-weather",
+  "version": "1.0.0",
+  "private": true,
+  "description": "San Francisco weather dashboard (one HTML file) with automated browser checks",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

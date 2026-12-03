@@ -1,0 +1,46 @@
+# CircleCI reads this file every time you push to GitHub.
+# Plain-language walkthrough: see CI-GUIDE.md
+version: 2.1
+
+jobs:
+  check-page:
+    # The "computer" CircleCI borrows for a few minutes: Linux with Node.js installed.
+    docker:
+      - image: cimg/node:22.11
+    steps:
+      # 1. Download your code from GitHub onto that computer.
+      - checkout
+
+      # 2. Reuse previously downloaded packages when package-lock.json hasn't changed (faster builds).
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "package-lock.json" }}
+      - run:
+          name: Install packages
+          command: npm ci
+      - save_cache:
+          key: npm-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+
+      # 3. Install the test browser (Chromium) plus the Linux libraries it needs.
+      - run:
+          name: Install test browser
+          command: npx playwright install --with-deps chromium
+
+      # 4. Run the checks. If any check fails, this step fails and the build turns red.
+      - run:
+          name: Run the checks
+          command: npm test
+
+      # 5. Keep the results so you can read them in CircleCI's web page.
+      - store_test_results:
+          path: reports
+      - store_artifacts:
+          path: test-results
+
+workflows:
+  # A workflow says which jobs run, and when. Ours has one job, run on every push.
+  check-weather-page:
+    jobs:
+      - check-page

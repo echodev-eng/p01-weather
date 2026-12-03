@@ -1,0 +1,5 @@
+node_modules/
+test-results/
+reports/
+.DS_Store
+_to_delete/
